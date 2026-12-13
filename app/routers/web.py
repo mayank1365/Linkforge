@@ -141,7 +141,7 @@ async def dashboard(request: Request, session=Depends(get_session)):
             "series": series,
             "top": top,
             "devices": devices,
-            "max_clicks": max((p["clicks"] for p in series), default=1),
+            "max_clicks": max((p["clicks"] for p in series), default=0) or 1,
         },
     )
 
@@ -161,6 +161,6 @@ async def htmx_stats(request: Request, session=Depends(get_session)):
             "series": series,
             "top": top,
             "devices": devices,
-            "max_clicks": max((p["clicks"] for p in series), default=1),
+            "max_clicks": max((p["clicks"] for p in series), default=0) or 1,
         },
     )

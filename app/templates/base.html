@@ -4,7 +4,6 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{% block title %}LinkForge{% endblock %}</title>
-  <link rel="stylesheet" href="/static/styles.css" />
   <!-- Set theme before first paint to avoid a flash -->
   <script>
     (function () {
@@ -17,48 +16,61 @@
       } catch (e) {}
     })();
   </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="/static/styles.css?v=3" />
   <script src="https://unpkg.com/htmx.org@1.9.12" defer></script>
   <link rel="icon"
-    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>🔗</text></svg>" />
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23c2410c'/><path d='M6 10h8l6 6h6M6 22h8l6-6' fill='none' stroke='white' stroke-width='3'/></svg>" />
 </head>
 <body>
-  <nav class="nav">
-    <div class="nav-inner">
-      <a class="brand" href="/"><span class="brand-mark">🔗</span> LinkForge</a>
-      <div class="nav-links">
-        <a href="/">Shorten</a>
-        <a href="/dashboard">Dashboard</a>
-        <button id="theme-toggle" class="theme-toggle" type="button"
-                aria-label="Toggle dark mode">🌙</button>
-      </div>
+  <header class="nav">
+    <div class="wrap">
+      <a class="brand" href="/" aria-label="LinkForge home">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="7" fill="var(--accent)" />
+          <path d="M6 10h8l6 6h6M6 22h8l6-6" fill="none" stroke="var(--accent-ink)" stroke-width="3" />
+        </svg>
+        <span>LinkForge</span>
+      </a>
+      <nav class="nav-links">
+        <a href="/" {% if request.url.path == "/" %}aria-current="page"{% endif %}>Shorten</a>
+        <a href="/dashboard" {% if request.url.path == "/dashboard" %}aria-current="page"{% endif %}>Dashboard</a>
+        <button id="theme-toggle" class="theme-toggle" type="button">Theme</button>
+      </nav>
     </div>
-  </nav>
-  <main class="container">
+  </header>
+  <main class="wrap">
     {% block content %}{% endblock %}
   </main>
   <footer class="footer">
-    <div class="footer-inner">
-      <p class="footer-tech">FastAPI · PostgreSQL · Redis · HTMX</p>
-      <p class="footer-note">
-        Cache-aside redirects · distributed rate limiting · batched analytics ingestion
-      </p>
-    </div>
+    <div class="wrap">FastAPI · PostgreSQL · Redis · HTMX</div>
   </footer>
   <script>
     (function () {
       var btn = document.getElementById("theme-toggle");
-      if (!btn) return;
+      function isDark() {
+        return document.documentElement.getAttribute("data-theme") === "dark";
+      }
       function sync() {
-        var dark = document.documentElement.getAttribute("data-theme") === "dark";
-        btn.textContent = dark ? "☀️" : "🌙";
+        btn.textContent = isDark() ? "Light" : "Dark";
+        btn.setAttribute("aria-label", "Switch to " + (isDark() ? "light" : "dark") + " theme");
       }
       sync();
       btn.addEventListener("click", function () {
-        var next =
-          document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        var next = isDark() ? "light" : "dark";
         document.documentElement.setAttribute("data-theme", next);
         try { localStorage.setItem("theme", next); } catch (e) {}
         sync();
+      });
+
+      // HTMX drops 4xx/5xx responses by default, which would hide form errors.
+      document.body.addEventListener("htmx:beforeSwap", function (event) {
+        if (event.detail.target.id === "result" && event.detail.xhr.status >= 400) {
+          event.detail.shouldSwap = true;
+          event.detail.isError = false;
+        }
       });
     })();
   </script>

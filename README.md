@@ -150,18 +150,22 @@ and `test-alias`/`test_alias` can't both be created. Auto base62 codes leave
 
 ## Deploy
 
-The repo ships a Render **Blueprint** (`render.yaml`) that provisions the whole
-stack — web service (Docker), managed Postgres, and a Key Value (Redis) instance —
-and wires them together:
+The live demo runs on free tiers: the app and Redis (Key Value) on
+[Render](https://render.com), and Postgres on [Neon](https://neon.com). Render's
+own free Postgres is deleted after its trial period, so it is not used.
 
-1. In the [Render dashboard](https://dashboard.render.com): **New + → Blueprint**,
-   connect this repo, **Apply**.
-2. The app reads `DATABASE_URL` / `REDIS_URL` from the managed services, listens on
-   the injected `$PORT`, and builds shareable short links from `RENDER_EXTERNAL_URL`
-   automatically — no manual config.
-3. `autoDeploy` is on, so every push to `main` ships a new version.
+1. **Neon:** create a project in AWS US West (Oregon). Copy the connection string
+   with **connection pooling off**, and delete `&channel_binding=require` from it
+   (the app cannot connect with that parameter).
+2. **Render:** choose **New → Blueprint**, connect this repo, paste the string
+   when asked for `DATABASE_URL`, then **Apply**. `render.yaml` creates the web
+   service and the Key Value instance.
+3. The app listens on the injected `$PORT` and builds short links from
+   `RENDER_EXTERNAL_URL`. Every push to `main` redeploys.
 
-Seed demo data from the live service's **Shell** tab: `python scripts/seed.py`.
+Free web services sleep after 15 minutes without traffic, so the first request
+afterwards is slow. The Key Value instance is in memory only: a restart clears the
+cache and any clicks not yet saved.
 
 ## Tech stack
 

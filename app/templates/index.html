@@ -2,47 +2,54 @@
 {% block title %}LinkForge — shorten a URL{% endblock %}
 {% block content %}
 <section class="hero">
-  <h1>Shorten. Redirect. <span class="accent">Measure.</span></h1>
+  <h1><span>Long link in.</span><span class="out">Short link out.</span></h1>
   <p class="subtitle">
-    A high-throughput URL shortener — sub-millisecond cached redirects,
-    distributed rate limiting, and real-time click analytics.
+    Paste a URL, pick a name if you want one, and watch the clicks arrive on the dashboard.
   </p>
 </section>
 
-<section class="card">
+<section class="slip">
   <form hx-post="/htmx/shorten" hx-target="#result" hx-swap="innerHTML" hx-indicator="#spinner" class="shorten-form">
     <div class="field">
       <label for="long_url">Destination URL</label>
       <input type="url" id="long_url" name="long_url" placeholder="https://example.com/a/very/long/link" required />
     </div>
-    <div class="field">
-      <label for="custom_alias">Custom alias </label>
-      <input type="text" id="custom_alias" name="custom_alias" placeholder="my-link" pattern="[A-Za-z0-9_-]+"
-        maxlength="16" title="Letters, numbers, hyphen or underscore"
-        autocomplete="off"
-        hx-get="/htmx/check-alias" hx-trigger="keyup changed delay:350ms, blur"
-        hx-target="#alias-feedback" hx-swap="innerHTML" hx-include="this" />
-      <div id="alias-feedback" class="field-feedback"></div>
+    <div class="form-row">
+      <div class="field grow">
+        <label for="custom_alias">Custom alias <small>(optional)</small></label>
+        <div class="alias-box">
+          <span class="alias-host" aria-hidden="true">{{ request.url.netloc }}</span><span class="alias-slash" aria-hidden="true">/</span>
+          <input type="text" id="custom_alias" name="custom_alias" placeholder="my-link" pattern="[A-Za-z0-9_\-]+"
+            maxlength="16" title="Letters, numbers, hyphen or underscore"
+            autocomplete="off"
+            hx-get="/htmx/check-alias" hx-trigger="keyup changed delay:350ms, blur"
+            hx-target="#alias-feedback" hx-swap="innerHTML" hx-include="this" />
+        </div>
+        <div id="alias-feedback" class="field-feedback" aria-live="polite"></div>
+      </div>
+      <button id="submit-btn" type="submit" class="btn">
+        Shorten <span id="spinner" class="htmx-indicator">…</span>
+      </button>
     </div>
-    <button id="submit-btn" type="submit" class="btn">
-      Shorten <span id="spinner" class="htmx-indicator">…</span>
-    </button>
   </form>
-  <div id="result" class="result-slot"></div>
+  <div id="result" class="result-slot" aria-live="polite"></div>
 </section>
 
-<section class="features">
-  <div class="feature">
-    <h3>⚡ Cache-aside redirects</h3>
-    <p>Hot links are served straight from Redis; Postgres is only touched on a cache miss.</p>
-  </div>
-  <div class="feature">
-    <h3>🪣 Distributed rate limiting</h3>
-    <p>An atomic Redis Lua token bucket throttles abuse across every app instance.</p>
-  </div>
-  <div class="feature">
-    <h3>📊 Batched analytics</h3>
-    <p>Clicks are queued and drained in batches into hourly rollups — redirects stay fast.</p>
-  </div>
+<section class="route">
+  <h2>What happens when someone clicks</h2>
+  <ol>
+    <li>
+      <code>Redis lookup</code>
+      <p>The destination comes from cache. Postgres is only asked when the cache misses.</p>
+    </li>
+    <li>
+      <code>Click queued</code>
+      <p>The visit is pushed onto a queue and written to the database later, in batches.</p>
+    </li>
+    <li>
+      <code>302 redirect</code>
+      <p>The visitor is sent on to your page without waiting for the analytics.</p>
+    </li>
+  </ol>
 </section>
 {% endblock %}

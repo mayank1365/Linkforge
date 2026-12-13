@@ -3,6 +3,7 @@
     <a class="short-url" href="{{ short_url }}" target="_blank" rel="noreferrer">{{ short_url }}</a>
     <button class="btn-copy" type="button"
       onclick="(function(b){navigator.clipboard.writeText('{{ short_url }}');b.textContent='Copied!';b.classList.add('copied');setTimeout(function(){b.textContent='Copy';b.classList.remove('copied');},1500);})(this)">Copy</button>
+    <a class="btn-open" href="{{ short_url }}" target="_blank" rel="noreferrer">Open</a>
   </div>
   <p class="result-dest">→ {{ long_url }}</p>
 </div>

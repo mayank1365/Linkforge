@@ -2,11 +2,14 @@
 {% block title %}LinkForge — analytics{% endblock %}
 {% block content %}
 <section class="dash-head">
-  <h1>Analytics</h1>
-  <span class="live-dot">● live</span>
+  <h1>Traffic</h1>
+  <span class="live">Updates every 2 seconds</span>
 </section>
 
-<div id="live" hx-get="/htmx/stats" hx-trigger="load, every 2s" hx-swap="innerHTML">
+{# Polling pauses in background tabs and while a chart bar is being inspected. #}
+<div id="live" hx-get="/htmx/stats"
+     hx-trigger="load, every 2s [document.visibilityState === 'visible' && !document.querySelector('.plot:hover')]"
+     hx-swap="innerHTML">
   {% include "partials/stats.html" %}
 </div>
 {% endblock %}

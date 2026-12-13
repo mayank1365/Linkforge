@@ -9,7 +9,7 @@ A background worker drains the queue in batches and writes:
 import asyncio
 import json
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import text
 
@@ -141,17 +141,22 @@ async def get_hourly_series(session, hours: int = 24) -> list[dict]:
         await session.execute(
             text(
                 """
-                SELECT date_trunc('hour', bucket) AS hr, SUM(clicks) AS clicks
+                SELECT bucket AS hr, SUM(clicks) AS clicks
                 FROM click_stats_hourly
                 WHERE bucket >= now() - (:hours * interval '1 hour')
-                GROUP BY hr
-                ORDER BY hr
+                GROUP BY bucket
+                ORDER BY bucket
                 """
             ),
             {"hours": hours},
         )
     ).all()
-    return [{"hour": r.hr, "clicks": int(r.clicks)} for r in rows]
+    counts = {r.hr: int(r.clicks) for r in rows}
+    current = datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0)
+    return [
+        {"hour": hour, "clicks": counts.get(hour, 0)}
+        for hour in (current - timedelta(hours=back) for back in range(hours - 1, -1, -1))
+    ]
 
 
 async def get_top_links(session, limit: int = 10) -> list[dict]:
